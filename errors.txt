@@ -1,0 +1,78 @@
+﻿
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\LoginForm.cs(18,16): 
+warning CS8618: Non-nullable field 'lblError' must contain a non-null 
+value when exiting constructor. Consider adding the 'required' modifier or 
+declaring the field as nullable. 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\SupplierForm.cs(109,17
+): error CS0246: The type or namespace name 'Supplier' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\SupplierForm.cs(109,38
+): error CS0246: The type or namespace name 'Supplier' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\SupplierForm.cs(124,17
+): error CS0246: The type or namespace name 'Supplier' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\SupplierForm.cs(124,38
+): error CS0246: The type or namespace name 'Supplier' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\CustomerForm.cs(113,17
+): error CS0246: The type or namespace name 'Customer' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\CustomerForm.cs(113,38
+): error CS0246: The type or namespace name 'Customer' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\CustomerForm.cs(128,17
+): error CS0246: The type or namespace name 'Customer' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\CustomerForm.cs(128,38
+): error CS0246: The type or namespace name 'Customer' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\LoginForm.cs(18,16): 
+warning CS8618: Non-nullable field 'lblError' must contain a non-null 
+value when exiting constructor. Consider adding the 'required' modifier or 
+declaring the field as nullable. 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\SupplierForm.cs(109,17
+): error CS0246: The type or namespace name 'Supplier' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\SupplierForm.cs(109,38
+): error CS0246: The type or namespace name 'Supplier' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\SupplierForm.cs(124,17
+): error CS0246: The type or namespace name 'Supplier' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\SupplierForm.cs(124,38
+): error CS0246: The type or namespace name 'Supplier' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\CustomerForm.cs(113,17
+): error CS0246: The type or namespace name 'Customer' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\CustomerForm.cs(113,38
+): error CS0246: The type or namespace name 'Customer' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\CustomerForm.cs(128,17
+): error CS0246: The type or namespace name 'Customer' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\GUI\Forms\CustomerForm.cs(128,38
+): error CS0246: The type or namespace name 'Customer' could not be found 
+(are you missing a using directive or an assembly reference?) 
+[C:\xampp\htdocs\hethongquanliBanHangTapHoa\GroceryStore.csproj]
+    8 Error(s)
+
+
