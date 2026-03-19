@@ -43,6 +43,7 @@ namespace GroceryStore.GUI.Forms
             btnSearch = new Button { Text = "Xem Nhật Ký", Location = new Point(880, 22), Width = 110, Height = 28, BackColor = Color.FromArgb(43, 87, 154), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 10) };
             btnSearch.FlatAppearance.BorderSize = 0;
             btnSearch.Click += (s, e) => LoadData();
+            txtSearch.TextChanged += (s, e) => LoadData(); // Real-time search
 
             topPanel.Controls.Add(lblTitle);
             topPanel.Controls.Add(lblFrom);

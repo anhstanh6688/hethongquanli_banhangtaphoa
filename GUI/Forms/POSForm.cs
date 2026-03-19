@@ -1,10 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
 using GroceryStore.BLL.Services;
 using GroceryStore.DAL.Repositories;
+using GroceryStore.DTO;
 
 namespace GroceryStore.GUI.Forms
 {
@@ -12,10 +14,10 @@ namespace GroceryStore.GUI.Forms
     {
         private ProductService _productService;
         private SaleService _saleService;
-        private List<CartItem> _cart;
-
+        private BindingList<CartItem> _cart;
         private DataGridView gridCart;
         private TextBox txtBarcode;
+        private ListBox _lstSuggest;
         private Label lblTotalAmount;
         private TextBox txtPaidAmount;
         private Label lblChangeAmount;
@@ -25,7 +27,7 @@ namespace GroceryStore.GUI.Forms
         {
             _productService = new ProductService();
             _saleService = new SaleService();
-            _cart = new List<CartItem>();
+            _cart = new BindingList<CartItem>();
             InitializeComponent();
         }
 
@@ -42,15 +44,77 @@ namespace GroceryStore.GUI.Forms
             
             Panel searchPanel = new Panel { Dock = DockStyle.Top, Height = 60, BackColor = Color.White };
             Label lblSearch = new Label { Text = "Tìm/Quét Mã SP:", Top = 20, Left = 10, AutoSize = true, Font = new Font("Segoe UI", 11) };
-            txtBarcode = new TextBox { Top = 18, Left = 130, Width = 300, Font = new Font("Segoe UI", 12) };
-            txtBarcode.KeyDown += TxtBarcode_KeyDown;
-            Button btnSearch = new Button { Text = "Tìm", Top = 17, Left = 440, Width = 80, Height = 30, BackColor = Color.FromArgb(41, 128, 185), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+            txtBarcode = new TextBox { Top = 18, Left = 140, Width = 300, Font = new Font("Segoe UI", 12) };
+            
+            Button btnSearch = new Button { Text = "Tìm", Top = 17, Left = 450, Width = 80, Height = 30, BackColor = Color.FromArgb(41, 128, 185), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
             btnSearch.FlatAppearance.BorderSize = 0;
-            btnSearch.Click += (s, e) => AddProductToCartByCode(txtBarcode.Text);
+            btnSearch.Click += (s, e) => {
+                if (_lstSuggest.Visible && _lstSuggest.SelectedItem != null)
+                {
+                    var p = (Product)_lstSuggest.SelectedItem;
+                    AddProductToCartByCode(p.Code);
+                }
+                else if (_lstSuggest.Visible && _lstSuggest.Items.Count > 0)
+                {
+                    var p = (Product)_lstSuggest.Items[0];
+                    AddProductToCartByCode(p.Code);
+                }
+                else
+                    AddProductToCartByCode(txtBarcode.Text);
+            };
             
             searchPanel.Controls.Add(lblSearch);
             searchPanel.Controls.Add(txtBarcode);
             searchPanel.Controls.Add(btnSearch);
+
+            _lstSuggest = new ListBox
+            {
+                Visible = false,
+                Width = 300,
+                Height = 200,
+                Font = new Font("Segoe UI", 12),
+                Left = 150, // 140 (search panel) + 10 (padding)
+                Top = 70, // 60 (search panel) + 10 (padding)
+                BorderStyle = BorderStyle.FixedSingle,
+                Cursor = Cursors.Hand
+            };
+            _lstSuggest.MouseClick += (s, e) => {
+                if (_lstSuggest.SelectedItem != null) {
+                    var p = (Product)_lstSuggest.SelectedItem;
+                    AddProductToCartByCode(p.Code);
+                }
+            };
+            _lstSuggest.DoubleClick += (s, e) => {
+                if (_lstSuggest.SelectedItem != null) {
+                    var p = (Product)_lstSuggest.SelectedItem;
+                    AddProductToCartByCode(p.Code);
+                }
+            };
+            _lstSuggest.KeyDown += (s, e) => {
+                if (e.KeyCode == Keys.Enter && _lstSuggest.SelectedItem != null) {
+                    var p = (Product)_lstSuggest.SelectedItem;
+                    AddProductToCartByCode(p.Code);
+                    e.Handled = true; e.SuppressKeyPress = true;
+                }
+            };
+
+            txtBarcode.KeyDown += TxtBarcode_KeyDown;
+            txtBarcode.TextChanged += (s, e) => {
+                if (string.IsNullOrWhiteSpace(txtBarcode.Text)) {
+                    _lstSuggest.Visible = false;
+                    return;
+                }
+                var matched = _productService.Search(txtBarcode.Text).Take(8).ToList();
+                if (matched.Count > 0) {
+                    _lstSuggest.DataSource = null; // Avoid Index -1 exception
+                    _lstSuggest.DisplayMember = "Name";
+                    _lstSuggest.DataSource = matched;
+                    _lstSuggest.Visible = true;
+                    _lstSuggest.BringToFront();
+                } else {
+                    _lstSuggest.Visible = false;
+                }
+            };
 
             gridCart = new DataGridView
             {
@@ -69,8 +133,11 @@ namespace GroceryStore.GUI.Forms
             };
             gridCart.CellValueChanged += GridCart_CellValueChanged;
 
+            leftPanel.Controls.Add(_lstSuggest);
             leftPanel.Controls.Add(gridCart);
             leftPanel.Controls.Add(searchPanel);
+            
+            _lstSuggest.BringToFront();
 
             // Right Panel (Checkout)
             Panel rightPanel = new Panel
@@ -123,24 +190,28 @@ namespace GroceryStore.GUI.Forms
 
         private void BindGrid()
         {
-            gridCart.DataSource = null;
-            gridCart.DataSource = _cart;
-            
-            if (gridCart.Columns.Count > 0)
+            if (gridCart.DataSource == null)
             {
-                gridCart.Columns["ProductId"].Visible = false;
-                gridCart.Columns["ProductCode"].HeaderText = "Mã SP";
-                gridCart.Columns["ProductCode"].ReadOnly = true;
-                gridCart.Columns["ProductName"].HeaderText = "Tên Sản Phẩm";
-                gridCart.Columns["ProductName"].ReadOnly = true;
-                gridCart.Columns["Unit"].HeaderText = "ĐVT";
-                gridCart.Columns["Unit"].ReadOnly = true;
-                gridCart.Columns["Price"].HeaderText = "Đơn Giá";
-                gridCart.Columns["Price"].ReadOnly = true;
-                gridCart.Columns["Quantity"].HeaderText = "SL";
-                gridCart.Columns["Total"].HeaderText = "Thành Tiền";
-                gridCart.Columns["Total"].ReadOnly = true;
+                gridCart.DataSource = _cart;
+                
+                if (gridCart.Columns.Count > 0)
+                {
+                    gridCart.Columns["ProductId"].Visible = false;
+                    gridCart.Columns["ProductCode"].HeaderText = "Mã SP";
+                    gridCart.Columns["ProductCode"].ReadOnly = true;
+                    gridCart.Columns["ProductName"].HeaderText = "Tên Sản Phẩm";
+                    gridCart.Columns["ProductName"].ReadOnly = true;
+                    gridCart.Columns["Unit"].HeaderText = "ĐVT";
+                    gridCart.Columns["Unit"].ReadOnly = true;
+                    gridCart.Columns["Price"].HeaderText = "Đơn Giá";
+                    gridCart.Columns["Price"].ReadOnly = true;
+                    gridCart.Columns["Quantity"].HeaderText = "SL";
+                    gridCart.Columns["Total"].HeaderText = "Thành Tiền";
+                    gridCart.Columns["Total"].ReadOnly = true;
+                }
             }
+            // Fire changed event to refresh totals and view
+            _cart.ResetBindings(); 
             
             CalculateTotal();
         }
@@ -172,6 +243,7 @@ namespace GroceryStore.GUI.Forms
                 BindGrid();
                 txtBarcode.Clear();
                 txtBarcode.Focus();
+                _lstSuggest.Visible = false;
             }
             else
             {
@@ -181,11 +253,22 @@ namespace GroceryStore.GUI.Forms
 
         private void TxtBarcode_KeyDown(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Enter)
+            if (e.KeyCode == Keys.Down && _lstSuggest.Visible && _lstSuggest.Items.Count > 0)
+            {
+                _lstSuggest.Focus();
+                _lstSuggest.SelectedIndex = 0;
+                e.Handled = true; e.SuppressKeyPress = true;
+            }
+            else if (e.KeyCode == Keys.Enter)
             {
                 e.Handled = true;
                 e.SuppressKeyPress = true;
-                AddProductToCartByCode(txtBarcode.Text);
+                if (_lstSuggest.Visible && _lstSuggest.Items.Count > 0) {
+                    var p = (Product)_lstSuggest.Items[0];
+                    AddProductToCartByCode(p.Code);
+                } else {
+                    AddProductToCartByCode(txtBarcode.Text);
+                }
             }
         }
 
@@ -237,7 +320,7 @@ namespace GroceryStore.GUI.Forms
                 // Currently assuming single user app, replace 1 with AuthService.CurrentUser.Id
                 int userId = AuthService.CurrentUser != null ? AuthService.CurrentUser.Id : 1; 
 
-                bool success = _saleService.Checkout(userId, total, 0, paid, "CASH", _cart, out invoiceCode);
+                bool success = _saleService.Checkout(userId, total, 0, paid, "CASH", _cart.ToList(), out invoiceCode);
                 
                 if (success)
                 {

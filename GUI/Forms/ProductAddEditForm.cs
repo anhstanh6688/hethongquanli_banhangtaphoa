@@ -90,7 +90,7 @@ namespace GroceryStore.GUI.Forms
             chkHasExpiry.CheckedChanged += (s, e) => dtpExpiryDate.Enabled = chkHasExpiry.Checked;
             this.Controls.Add(chkHasExpiry);
 
-            dtpExpiryDate = new DateTimePicker { Location = new Point(140, 348), Width = 150, Font = new Font("Segoe UI", 10), Format = DateTimePickerFormat.Short, Enabled = false };
+            dtpExpiryDate = new DateTimePicker { Location = new Point(170, 348), Width = 120, Font = new Font("Segoe UI", 10), Format = DateTimePickerFormat.Short, Enabled = false };
             this.Controls.Add(dtpExpiryDate);
 
             this.Controls.Add(new Label { Text = "Vị Trí Kệ:", Location = new Point(20, 390), AutoSize = true, Font = new Font("Segoe UI", 10) });
@@ -148,6 +148,13 @@ namespace GroceryStore.GUI.Forms
                     chkHasExpiry.Checked = true;
                     dtpExpiryDate.Value = _currentProduct.ExpiryDate.Value;
                 }
+            }
+            else
+            {
+                // Auto-generate code and barcode for new product
+                string timestamp = DateTime.Now.ToString("yyMMddHHmmss");
+                txtCode.Text = "SP" + timestamp.Substring(4); // SP + HHmmss inside a day, or use something unique
+                txtBarcode.Text = "893" + timestamp; // standard Vietnam EAN-13 format prefix
             }
         }
 

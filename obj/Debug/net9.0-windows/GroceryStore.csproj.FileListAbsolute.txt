@@ -32,3 +32,4 @@ C:\xampp\htdocs\hethongquanliBanHangTapHoa\obj\Debug\net9.0-windows\refint\Groce
 C:\xampp\htdocs\hethongquanliBanHangTapHoa\obj\Debug\net9.0-windows\GroceryStore.pdb
 C:\xampp\htdocs\hethongquanliBanHangTapHoa\obj\Debug\net9.0-windows\GroceryStore.genruntimeconfig.cache
 C:\xampp\htdocs\hethongquanliBanHangTapHoa\obj\Debug\net9.0-windows\ref\GroceryStore.dll
+C:\xampp\htdocs\hethongquanliBanHangTapHoa\obj\Debug\net9.0-windows\GroceryStore.sourcelink.json

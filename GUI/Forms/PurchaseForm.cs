@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.ComponentModel;
 using System.Drawing;
 using System.Linq;
 using System.Windows.Forms;
@@ -12,10 +13,13 @@ namespace GroceryStore.GUI.Forms
     {
         private ProductService _productService;
         private PurchaseService _purchaseService;
-        private List<PurchaseItem> _items;
+        private SupplierService _supplierService;
+        private BindingList<PurchaseItem> _items;
 
         private DataGridView gridItems;
         private TextBox txtBarcode;
+        private ComboBox cbProductSearch;
+        private ComboBox cbSupplier;
         private Label lblTotalAmount;
         private TextBox txtPaidAmount;
         private Label lblDebtAmount;
@@ -25,7 +29,8 @@ namespace GroceryStore.GUI.Forms
         {
             _productService = new ProductService();
             _purchaseService = new PurchaseService();
-            _items = new List<PurchaseItem>();
+            _supplierService = new SupplierService();
+            _items = new BindingList<PurchaseItem>();
             InitializeComponent();
         }
 
@@ -40,17 +45,43 @@ namespace GroceryStore.GUI.Forms
             // Left Panel (Cart + Search)
             Panel leftPanel = new Panel { Dock = DockStyle.Fill, Padding = new Padding(10) };
             
-            Panel searchPanel = new Panel { Dock = DockStyle.Top, Height = 60, BackColor = Color.White };
-            Label lblSearch = new Label { Text = "Tìm Mã SP Nhập:", Top = 20, Left = 10, AutoSize = true, Font = new Font("Segoe UI", 11) };
-            txtBarcode = new TextBox { Top = 18, Left = 140, Width = 300, Font = new Font("Segoe UI", 12) };
-            txtBarcode.KeyDown += TxtBarcode_KeyDown;
-            Button btnSearch = new Button { Text = "Thêm", Top = 17, Left = 450, Width = 80, Height = 30, BackColor = Color.FromArgb(41, 128, 185), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
-            btnSearch.FlatAppearance.BorderSize = 0;
-            btnSearch.Click += (s, e) => AddProduct(txtBarcode.Text);
+            Panel searchPanel = new Panel { Dock = DockStyle.Top, Height = 90, BackColor = Color.White };
             
-            searchPanel.Controls.Add(lblSearch);
+            Label lblSearchBarcode = new Label { Text = "Hoặc Quét Mã Vạch:", Top = 50, Left = 10, AutoSize = true, Font = new Font("Segoe UI", 10) };
+            txtBarcode = new TextBox { Top = 48, Left = 140, Width = 300, Font = new Font("Segoe UI", 11) };
+            txtBarcode.KeyDown += TxtBarcode_KeyDown;
+
+            Label lblSearchName = new Label { Text = "Tìm / Chọn Tên SP:", Top = 15, Left = 10, AutoSize = true, Font = new Font("Segoe UI", 10) };
+            cbProductSearch = new ComboBox { Top = 13, Left = 140, Width = 300, Font = new Font("Segoe UI", 11), DropDownStyle = ComboBoxStyle.DropDown, AutoCompleteMode = AutoCompleteMode.SuggestAppend, AutoCompleteSource = AutoCompleteSource.ListItems };
+            var products = _productService.Search("");
+            cbProductSearch.DataSource = products;
+            cbProductSearch.DisplayMember = "Name";
+            cbProductSearch.ValueMember = "Code";
+
+            Button btnAddProduct = new Button { Text = "Thêm SP", Top = 12, Left = 450, Width = 80, Height = 30, BackColor = Color.FromArgb(41, 128, 185), ForeColor = Color.White, FlatStyle = FlatStyle.Flat };
+            btnAddProduct.FlatAppearance.BorderSize = 0;
+            btnAddProduct.Click += (s, e) => {
+                if (cbProductSearch.SelectedValue != null)
+                    AddProduct(cbProductSearch.SelectedValue.ToString());
+            };
+
+            Button btnAddNewProduct = new Button { Text = "+", Top = 12, Left = 535, Width = 30, Height = 30, BackColor = Color.FromArgb(46, 204, 113), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 12, FontStyle.Bold) };
+            btnAddNewProduct.FlatAppearance.BorderSize = 0;
+            btnAddNewProduct.Cursor = Cursors.Hand;
+            btnAddNewProduct.Click += (s, e) => {
+                var frm = new ProductAddEditForm();
+                frm.ShowDialog();
+                if(frm.IsSaved) {
+                    cbProductSearch.DataSource = _productService.Search("");
+                }
+            };
+            
+            searchPanel.Controls.Add(lblSearchBarcode);
             searchPanel.Controls.Add(txtBarcode);
-            searchPanel.Controls.Add(btnSearch);
+            searchPanel.Controls.Add(lblSearchName);
+            searchPanel.Controls.Add(cbProductSearch);
+            searchPanel.Controls.Add(btnAddProduct);
+            searchPanel.Controls.Add(btnAddNewProduct);
 
             gridItems = new DataGridView
             {
@@ -83,14 +114,28 @@ namespace GroceryStore.GUI.Forms
 
             Label lblTitle = new Label { Text = "THÔNG TIN PHIẾU", Font = new Font("Segoe UI", 14, FontStyle.Bold), ForeColor = Color.FromArgb(44, 62, 80), AutoSize = true, Top = 20, Left = 20 };
             
-            Label lblNCC = new Label { Text = "Nhà Cung Cấp:", Font = new Font("Segoe UI", 11), AutoSize = true, Top = 70, Left = 20 };
-            Label lblNCCValue = new Label { Text = "Mặc định NCC001", Font = new Font("Segoe UI", 11, FontStyle.Bold), AutoSize = true, Top = 70, Left = 130 }; // simplified for demo
+            Label lblNCC = new Label { Text = "Nhà Cấp *:", Font = new Font("Segoe UI", 11), AutoSize = true, Top = 70, Left = 20 };
+            cbSupplier = new ComboBox { Top = 70, Left = 110, Width = 180, Font = new Font("Segoe UI", 11), DropDownStyle = ComboBoxStyle.DropDownList };
+            cbSupplier.DataSource = _supplierService.GetAll();
+            cbSupplier.DisplayMember = "Name";
+            cbSupplier.ValueMember = "Id";
+
+            Button btnAddNewSupplier = new Button { Text = "+", Top = 69, Left = 295, Width = 30, Height = 30, BackColor = Color.FromArgb(46, 204, 113), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 12, FontStyle.Bold) };
+            btnAddNewSupplier.FlatAppearance.BorderSize = 0;
+            btnAddNewSupplier.Cursor = Cursors.Hand;
+            btnAddNewSupplier.Click += (s, e) => {
+                var frm = new SupplierAddEditForm();
+                frm.ShowDialog();
+                if(frm.IsSaved) {
+                    cbSupplier.DataSource = _supplierService.GetAll();
+                }
+            };
             
             Label lblTotalText = new Label { Text = "Tổng Tiền:", Font = new Font("Segoe UI", 11), AutoSize = true, Top = 120, Left = 20 };
             lblTotalAmount = new Label { Text = "0", Font = new Font("Segoe UI", 20, FontStyle.Bold), ForeColor = Color.FromArgb(41, 128, 185), AutoSize = true, Top = 140, Left = 20 };
 
             Label lblPaidText = new Label { Text = "Đã Thanh Toán:", Font = new Font("Segoe UI", 11), AutoSize = true, Top = 200, Left = 20 };
-            txtPaidAmount = new TextBox { Top = 225, Left = 20, Width = 310, Font = new Font("Segoe UI", 14) };
+            txtPaidAmount = new TextBox { Top = 225, Left = 20, Width = 310, Font = new Font("Segoe UI", 14), Text = "0" };
             txtPaidAmount.TextChanged += TxtPaidAmount_TextChanged;
 
             Label lblDebtText = new Label { Text = "Tính vào công nợ:", Font = new Font("Segoe UI", 11), AutoSize = true, Top = 270, Left = 20 };
@@ -111,7 +156,8 @@ namespace GroceryStore.GUI.Forms
 
             rightPanel.Controls.Add(lblTitle);
             rightPanel.Controls.Add(lblNCC);
-            rightPanel.Controls.Add(lblNCCValue);
+            rightPanel.Controls.Add(cbSupplier);
+            rightPanel.Controls.Add(btnAddNewSupplier);
             rightPanel.Controls.Add(lblTotalText);
             rightPanel.Controls.Add(lblTotalAmount);
             rightPanel.Controls.Add(lblPaidText);
@@ -128,21 +174,25 @@ namespace GroceryStore.GUI.Forms
 
         private void BindGrid()
         {
-            gridItems.DataSource = null;
-            gridItems.DataSource = _items;
-            
-            if (gridItems.Columns.Count > 0)
+            if (gridItems.DataSource == null)
             {
-                gridItems.Columns["ProductId"].Visible = false;
-                gridItems.Columns["ProductCode"].HeaderText = "Mã SP";
-                gridItems.Columns["ProductCode"].ReadOnly = true;
-                gridItems.Columns["ProductName"].HeaderText = "Tên Sản Phẩm";
-                gridItems.Columns["ProductName"].ReadOnly = true;
-                gridItems.Columns["ImportPrice"].HeaderText = "Giá Nhập";
-                gridItems.Columns["Quantity"].HeaderText = "SL Nhập";
-                gridItems.Columns["Total"].HeaderText = "Thành Tiền";
-                gridItems.Columns["Total"].ReadOnly = true;
+                gridItems.DataSource = _items;
+                
+                if (gridItems.Columns.Count > 0)
+                {
+                    gridItems.Columns["ProductId"].Visible = false;
+                    gridItems.Columns["ProductCode"].HeaderText = "Mã SP";
+                    gridItems.Columns["ProductCode"].ReadOnly = true;
+                    gridItems.Columns["ProductName"].HeaderText = "Tên Sản Phẩm";
+                    gridItems.Columns["ProductName"].ReadOnly = true;
+                    gridItems.Columns["ImportPrice"].HeaderText = "Giá Nhập";
+                    gridItems.Columns["Quantity"].HeaderText = "SL Nhập";
+                    gridItems.Columns["Total"].HeaderText = "Thành Tiền";
+                    gridItems.Columns["Total"].ReadOnly = true;
+                }
             }
+            
+            _items.ResetBindings();
             CalculateTotal();
         }
 
@@ -193,7 +243,8 @@ namespace GroceryStore.GUI.Forms
         {
             if (e.RowIndex >= 0 && e.ColumnIndex >= 0)
             {
-                BindGrid();
+                _items.ResetItem(e.RowIndex);
+                CalculateTotal();
             }
         }
 
@@ -234,9 +285,15 @@ namespace GroceryStore.GUI.Forms
             {
                 string orderCode;
                 int userId = AuthService.CurrentUser != null ? AuthService.CurrentUser.Id : 1; 
-                int supplierId = 1; // Default Supplier 'NCC001'
 
-                bool success = _purchaseService.CreatePurchase(userId, supplierId, total, paid, _items, "Nhập hàng", out orderCode);
+                if (cbSupplier.SelectedValue == null)
+                {
+                    MessageBox.Show("Vui lòng chọn nhà cung cấp!", "Lỗi", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+                    return;
+                }
+                int supplierId = (int)cbSupplier.SelectedValue;
+
+                bool success = _purchaseService.CreatePurchase(userId, supplierId, total, paid, _items.ToList(), "Nhập hàng", out orderCode);
                 
                 if (success)
                 {

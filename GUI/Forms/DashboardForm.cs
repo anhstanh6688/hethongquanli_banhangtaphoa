@@ -46,6 +46,7 @@ namespace GroceryStore.GUI.Forms
             AddMenuButton("Trang Chủ", 1, BtnHome_Click);
             AddMenuButton("Bán Hàng (POS)", 2, BtnPOS_Click);
             AddMenuButton("Hóa Đơn Bán", 3, BtnInvoices_Click);
+            AddMenuButton("Sản Phẩm", 4, BtnProducts_Click);
             AddMenuButton("Khách Hàng", 5, BtnCustomers_Click);
             AddMenuButton("Công Nợ Khách Hàng", 6, BtnCustomerDebt_Click);
             AddMenuButton("Nhập Hàng Mới", 7, BtnPurchase_Click);
@@ -105,6 +106,8 @@ namespace GroceryStore.GUI.Forms
             LoadDashboardWidgets();
         }
 
+        private Button _activeMenuButton = null;
+
         private void AddMenuButton(string text, int order, EventHandler onClick)
         {
             Button btn = new Button
@@ -121,7 +124,23 @@ namespace GroceryStore.GUI.Forms
             };
             btn.FlatAppearance.BorderSize = 0;
             btn.FlatAppearance.MouseOverBackColor = Color.FromArgb(60, 110, 180);
-            if (onClick != null) btn.Click += onClick;
+            
+            if (onClick != null)
+            {
+                btn.Click += (s, e) => 
+                {
+                    if (_activeMenuButton != null)
+                    {
+                        _activeMenuButton.BackColor = Color.Transparent;
+                        _activeMenuButton.Font = new Font("Segoe UI", 11);
+                    }
+                    _activeMenuButton = btn;
+                    _activeMenuButton.BackColor = Color.FromArgb(60, 110, 180);
+                    _activeMenuButton.Font = new Font("Segoe UI", 11, FontStyle.Bold);
+                    
+                    onClick(s, e);
+                };
+            }
             
             sidebar.Controls.Add(btn);
             btn.BringToFront(); // Ensure correct ordering

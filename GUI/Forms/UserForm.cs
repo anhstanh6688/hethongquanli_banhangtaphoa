@@ -137,18 +137,34 @@ namespace GroceryStore.GUI.Forms
         {
             if (gridData.Columns[e.ColumnIndex].Name == "IsActive" && e.Value != null)
             {
-                bool active = Convert.ToBoolean(e.Value);
+                bool active = false;
+                if (e.Value is bool)
+                {
+                    active = (bool)e.Value;
+                }
+                else if (e.Value is sbyte)
+                {
+                    active = ((sbyte)e.Value) != 0;
+                }
+                else if (e.Value is int)
+                {
+                    active = ((int)e.Value) != 0;
+                }
+                else
+                {
+                    Boolean.TryParse(e.Value.ToString(), out active);
+                }
+
                 if (active)
                 {
-                    e.Value = "Hoạt Động";
+                    // Due to cell type being boolean sometimes, setting value to string throws FormatException.
+                    // Instead of overriding the value which causes DataError, we just color it.
                     e.CellStyle.ForeColor = Color.Green;
                 }
                 else
                 {
-                    e.Value = "Đã Khóa";
                     e.CellStyle.ForeColor = Color.Red;
                 }
-                e.FormattingApplied = true;
             }
         }
 

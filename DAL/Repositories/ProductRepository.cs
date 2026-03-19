@@ -32,7 +32,7 @@ namespace GroceryStore.DAL.Repositories
         public List<Product> GetAll()
         {
             List<Product> list = new List<Product>();
-            string query = "SELECT * FROM products";
+            string query = "SELECT * FROM products WHERE status = 'ACTIVE'";
             DataTable dt = DbHelper.ExecuteQuery(query);
 
             foreach (DataRow row in dt.Rows)

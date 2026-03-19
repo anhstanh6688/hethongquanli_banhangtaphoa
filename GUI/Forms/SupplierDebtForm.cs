@@ -39,6 +39,7 @@ namespace GroceryStore.GUI.Forms
             btnSearch = new Button { Text = "Tìm Nhà CC", Location = new Point(590, 23), Width = 120, Height = 28, BackColor = Color.FromArgb(43, 87, 154), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 10) };
             btnSearch.FlatAppearance.BorderSize = 0;
             btnSearch.Click += (s, e) => LoadSuppliers();
+            txtSearch.TextChanged += (s, e) => LoadSuppliers(); // Real-time search
 
             btnPayDebt = new Button { Text = "Trả Nợ NCC", Location = new Point(720, 23), Width = 120, Height = 28, BackColor = Color.FromArgb(231, 76, 60), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 10) };
             btnPayDebt.FlatAppearance.BorderSize = 0;

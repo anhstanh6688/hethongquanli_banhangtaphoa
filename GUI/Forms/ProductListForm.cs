@@ -65,6 +65,7 @@ namespace GroceryStore.GUI.Forms
             };
             btnSearch.FlatAppearance.BorderSize = 0;
             btnSearch.Click += BtnSearch_Click;
+            txtSearch.TextChanged += BtnSearch_Click; // Real-time search
 
             btnAdd = new Button
             {
